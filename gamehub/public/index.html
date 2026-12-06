@@ -1,0 +1,347 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="UTF-8"><title>Game Hub</title><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover"><meta name="theme-color" content="#f7f7f6"><link rel="manifest" href="manifest.webmanifest"><link rel="icon" href="icons/icon-192.png"><link rel="apple-touch-icon" href="icons/apple-touch-icon.png"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Game Hub"><meta name="apple-mobile-web-app-status-bar-style" content="default"><style>
+    :root { --ink: #2b2b2b; --x: #1f5fd1; --o: #f28c1a; }
+    * { box-sizing: border-box; }
+    body {
+        font-family: 'Segoe UI', Arial, sans-serif;
+        color: var(--ink);
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        min-height: 100vh;
+        min-height: 100dvh;
+        margin: 0;
+        padding: calc(56px + env(safe-area-inset-top)) 16px 32px;
+        background-color: #f7f7f6;
+        background-image:
+            repeating-linear-gradient(180deg, transparent 0 44px, rgba(60,100,200,.55) 44px 46px),
+            linear-gradient(100deg, transparent 0 18%, rgba(0,0,0,.05) 22%, rgba(255,255,255,.9) 25%, transparent 30%),
+            linear-gradient(72deg, transparent 0 50%, rgba(0,0,0,.045) 54%, rgba(255,255,255,.8) 57%, transparent 62%),
+            linear-gradient(155deg, transparent 0 62%, rgba(0,0,0,.06) 66%, rgba(255,255,255,.85) 69%, transparent 74%),
+            linear-gradient(20deg, transparent 0 35%, rgba(0,0,0,.04) 40%, transparent 46%),
+            radial-gradient(ellipse 60% 40% at 15% 20%, rgba(0,0,0,.04), transparent),
+            radial-gradient(ellipse 50% 35% at 85% 70%, rgba(0,0,0,.05), transparent);
+    }
+    h1 { margin: 0 0 0.3em; font-weight: 700; color: #333; text-align: center; font-size: clamp(1.5rem, 6vw, 2rem); }
+    .back {
+        position: absolute;
+        top: calc(16px + env(safe-area-inset-top));
+        left: 16px;
+        color: #555;
+        text-decoration: none;
+        font-size: 0.95em;
+        padding: 6px 4px;
+    }
+    .back:hover { text-decoration: underline; }
+    .subtitle { color: #555; margin: 0 0 1.6em; text-align: center; }
+    .scores { display: flex; gap: 24px; margin-bottom: 0.9em; font-size: 0.95em; color: #555; }
+    .scores span { font-weight: bold; color: var(--ink); }
+    .status { font-size: 1.15em; margin-bottom: 0.9em; min-height: 1.5em; color: #444; text-align: center; }
+    .note { font-size: 0.9em; color: #555; margin: -0.5em 0 0.9em; }
+    .controls { margin-top: 1.4em; display: flex; gap: 12px; flex-wrap: wrap; justify-content: center; }
+    .btn, .card, .option {
+        background: linear-gradient(#f9f9f9, #e0e0e0);
+        color: #333;
+        border: 1px solid #c8c8c8;
+        border-radius: 10px;
+        text-decoration: none;
+        box-shadow: 0 2px 4px rgba(0, 0, 0, 0.25), inset 0 1px 0 #fff;
+    }
+    .btn { padding: 12px 22px; font-weight: 600; font-size: 1.05em; cursor: pointer; }
+    .btn.secondary { color: #555; font-weight: 500; }
+    .btn:hover, .card:hover, .option:hover { filter: brightness(0.97); }
+    .btn:active, .card:active, .option:active { box-shadow: 0 1px 2px rgba(0, 0, 0, 0.25); transform: translateY(1px); }
+    a:focus-visible, .btn:focus-visible { outline: 3px solid var(--x); outline-offset: 2px; }
+    @media (prefers-reduced-motion: reduce) { * { transition: none !important; } }
+
+        .card-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+            gap: 18px;
+            width: 100%;
+            max-width: 720px;
+        }
+        .card {
+            padding: 24px 22px;
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+        }
+        .card .icon { font-size: 2em; }
+        .card .title { font-size: 1.25em; font-weight: 700; }
+        .card .desc { color: #555; font-size: 0.9em; }
+    
+        .options { display: flex; gap: 16px; flex-wrap: wrap; justify-content: center; }
+        .option {
+            padding: 26px 34px;
+            min-width: 190px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 8px;
+        }
+        .option .icon { font-size: 2.4em; }
+        .option .title { font-weight: 700; font-size: 1.1em; }
+    .ttt{ --cell: min(28vw, 104px); }
+.ttt .board{
+            width: calc(var(--cell) * 3);
+            height: calc(var(--cell) * 3);
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            grid-template-rows: repeat(3, 1fr);
+            background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 300 300'%3E%3Cg fill='none' stroke='%23222' stroke-width='3.6' stroke-linecap='round'%3E%3Cpath d='M100 4V296M200 4V296M4 100H296M4 200H296'/%3E%3C/g%3E%3C/svg%3E") center / 100% 100% no-repeat;
+        }
+.ttt .cell{
+            position: relative;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            border-radius: 12px;
+            font-size: 0;
+            color: transparent;
+            text-decoration: none;
+            transition: background 0.15s ease, opacity 0.2s ease;
+        }
+.ttt .cell.filled{ cursor: default; }
+.ttt .cell:not(.filled):hover{ background: rgba(0, 0, 0, 0.04); }
+.ttt .cell.x::before,.ttt .cell.x::after{
+            content: "";
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            height: 8px;
+            border-radius: 4px;
+            background: var(--x);
+        }
+.ttt .cell.x::before{ width: 60%; transform: translate(-50%, -50%) rotate(48deg); }
+.ttt .cell.x::after{ width: 56%; transform: translate(-50%, -50%) rotate(-42deg); }
+.ttt .cell.o::before{
+            content: "";
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            width: 54%;
+            aspect-ratio: 1;
+            border: 9px solid var(--o);
+            border-radius: 50%;
+            box-shadow: 0 0 0 1px rgba(220, 110, 0, 0.45), inset 0 0 0 1px rgba(220, 110, 0, 0.35);
+            transform: translate(-50%, -50%) rotate(-8deg);
+        }
+.ttt .cell.win{ background: rgba(255, 224, 90, 0.55); }
+.ttt .cell.faded{ opacity: 0.3; }.ult{
+            --size: max(260px, min(94vw, 520px, calc(100vh - 300px)));
+            --t: clamp(2px, calc(var(--size) / 85), 6px);
+        }
+.ult .meta-grid{
+            width: var(--size);
+            height: var(--size);
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            grid-template-rows: repeat(3, 1fr);
+            background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 300 300'%3E%3Cg fill='none' stroke='%23222' stroke-width='5.5' stroke-linecap='round'%3E%3Cpath d='M100 4V296M200 4V296M4 100H296M4 200H296'/%3E%3C/g%3E%3C/svg%3E") center / 100% 100% no-repeat;
+        }
+.ult .subboard{
+            --wash: transparent;
+            position: relative;
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            grid-template-rows: repeat(3, 1fr);
+            padding: 7%;
+            border-radius: 10px;
+            background:
+                url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 300 300'%3E%3Cg fill='none' stroke='%23444' stroke-width='5' stroke-linecap='round'%3E%3Cpath d='M100 4V296M200 4V296M4 100H296M4 200H296'/%3E%3C/g%3E%3C/svg%3E") content-box center / 100% 100% no-repeat,
+                linear-gradient(var(--wash), var(--wash)) border-box;
+            transition: opacity 0.2s ease;
+        }
+.ult .subboard.allowed{ --wash: rgba(31, 95, 209, 0.10); }
+.ult .subboard.faded{ opacity: 0.3; }
+.ult .cell{
+            position: relative;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            border-radius: 6px;
+            font-size: 0;
+            color: transparent;
+            text-decoration: none;
+            transition: background 0.15s ease, opacity 0.2s ease;
+        }
+.ult .cell.filled{ cursor: default; }
+.ult .cell.disabled{ pointer-events: none; }
+.ult .cell:not(.filled):not(.disabled):hover{ background: rgba(0, 0, 0, 0.07); }
+.ult .cell.x::before,.ult .cell.x::after{
+            content: "";
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            width: 62%;
+            height: var(--t);
+            border-radius: 4px;
+            background: var(--x);
+        }
+.ult .cell.x::before{ transform: translate(-50%, -50%) rotate(48deg); }
+.ult .cell.x::after{ transform: translate(-50%, -50%) rotate(-42deg); }
+.ult .cell.o::before{
+            content: "";
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            width: 56%;
+            aspect-ratio: 1;
+            border: var(--t) solid var(--o);
+            border-radius: 50%;
+            transform: translate(-50%, -50%) rotate(-8deg);
+        }
+.ult .cell.win{ background: rgba(255, 224, 90, 0.55); }
+.ult .cell.faded{ opacity: 0.3; }
+.ult .subboard.won > .cell{ opacity: 0.18; }
+.ult .subboard.won-x::before,.ult .subboard.won-x::after{
+            content: "";
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            width: 72%;
+            height: calc(var(--t) * 2);
+            border-radius: 6px;
+            background: var(--x);
+        }
+.ult .subboard.won-x::before{ transform: translate(-50%, -50%) rotate(48deg); }
+.ult .subboard.won-x::after{ transform: translate(-50%, -50%) rotate(-42deg); }
+.ult .subboard.won-o::before{
+            content: "";
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            width: 64%;
+            aspect-ratio: 1;
+            border: calc(var(--t) * 2) solid var(--o);
+            border-radius: 50%;
+            transform: translate(-50%, -50%) rotate(-8deg);
+        }#app,.ttt,.ult{display:contents}button{font-family:inherit}button.cell{border:0;background:transparent;padding:0;cursor:pointer}button.option{font-size:1em}body:has(.ult){padding-top:calc(48px + env(safe-area-inset-top));padding-bottom:20px}.ult h1{margin-bottom:0.2em}.ult .scores{margin-bottom:0.5em}.ult .status{margin-bottom:0.6em}</style></head><body><div id="app"></div><script>(function () {
+var W = [[0,1,2],[3,4,5],[6,7,8],[0,3,6],[1,4,7],[2,5,8],[0,4,8],[2,4,6]];
+var $ = document.getElementById('app'), K = 'gamehub-v1', S, tm;
+function z() { return { X: 0, O: 0, Draw: 0 }; }
+function rnd(a) { return a[Math.floor(Math.random() * a.length)]; }
+function nsb() { return { c: Array(9).fill(''), mo: [], w: null, l: [] }; }
+function newU() { var g = { sb: [], meta: Array(9).fill(''), mo: [], mw: null, ml: [], act: null, turn: 'X' }; for (var i = 0; i < 9; i++) g.sb.push(nsb()); return g; }
+function round(mode, scores) {
+  var t = { mode: mode, scores: scores, board: Array(9).fill(''), turn: 'X', order: [] };
+  if (mode === 'bot') { t.p = rnd(['X', 'O']); t.b = t.p === 'X' ? 'O' : 'X'; }
+  return t;
+}
+function load() {
+  try { S = JSON.parse(localStorage.getItem(K)); } catch (e) {}
+  if (!S || !S.t || !S.u) S = { t: { mode: null, scores: z() }, u: { scores: z(), g: newU() } };
+}
+function save() { try { localStorage.setItem(K, JSON.stringify(S)); } catch (e) {} }
+function win(c) {
+  for (var i = 0; i < 8; i++) { var l = W[i], a = l[0]; if (c[a] && c[a] === c[l[1]] && c[a] === c[l[2]]) return [c[a], l]; }
+  return [c.every(Boolean) ? 'Draw' : null, []];
+}
+/* ---- Tic Tac Toe rules (same as the Django version) ---- */
+function botPick(b, me, op) {
+  var e = []; b.forEach(function (v, i) { if (!v) e.push(i); });
+  function f(s) { for (var i = 0; i < e.length; i++) { var t = b.slice(); t[e[i]] = s; if (win(t)[0] === s) return e[i]; } }
+  var c = f(me); if (c === undefined) c = f(op); if (c !== undefined) return c;
+  if (e.indexOf(4) > -1) return 4;
+  var k = [0, 2, 6, 8].filter(function (i) { return e.indexOf(i) > -1; });
+  return rnd(k.length ? k : e);
+}
+function play(t, i) {
+  if (win(t.board)[0] || t.board[i]) return;
+  var turn = t.turn; t.board[i] = turn; t.order.push(i);
+  var w = win(t.board)[0], n = t.order.length;
+  if (w && w !== 'Draw') t.scores[w]++;
+  else { if (n >= 7) t.board[t.order[n - 7]] = ''; t.turn = turn === 'X' ? 'O' : 'X'; }
+}
+/* ---- Ultimate rules ---- */
+function allowed(g) {
+  if (g.act !== null && !g.sb[g.act].w) return [g.act];
+  var r = []; g.sb.forEach(function (s, i) { if (!s.w) r.push(i); }); return r;
+}
+function moveU(s, si, ci) {
+  var g = s.g; if (g.mw || allowed(g).indexOf(si) < 0) return;
+  var sb = g.sb[si]; if (sb.w || sb.c[ci]) return;
+  var turn = g.turn; sb.c[ci] = turn; sb.mo.push(ci);
+  var n = sb.mo.length, r = win(sb.c);
+  if (r[0] && r[0] !== 'Draw') {
+    sb.w = r[0]; sb.l = r[1]; g.meta[si] = r[0]; g.mo.push(si);
+    var mn = g.mo.length, m = win(g.meta);
+    if (m[0] && m[0] !== 'Draw') { g.mw = m[0]; g.ml = m[1]; s.scores[m[0]]++; }
+    else if (mn >= 7) { var rs = g.mo[mn - 7]; g.sb[rs] = nsb(); g.meta[rs] = ''; }
+  } else if (n >= 7) sb.c[sb.mo[n - 7]] = '';
+  if (!g.mw) { g.act = g.sb[ci].w ? null : ci; g.turn = turn === 'X' ? 'O' : 'X'; }
+}
+/* ---- Screens ---- */
+function head(title, sc) {
+  return '<a class="back" href="#">&larr; All Games</a><h1>' + title + '</h1><div class="scores"><div>X <span>' + sc.X +
+    '</span></div><div>O <span>' + sc.O + '</span></div><div>Draws <span>' + sc.Draw + '</span></div></div>';
+}
+function cls(v, hl, fd) { return 'cell ' + (v ? v.toLowerCase() : '') + ' filled' + (hl ? ' win' : '') + (fd ? ' faded' : ''); }
+function home() {
+  return '<h1>Game Hub</h1><p class="subtitle">Pick a game to play</p><div class="card-grid">' +
+    '<a href="#ttt" class="card"><div class="icon">\u2B55</div><div class="title">Tic Tac Toe</div><div class="desc">Classic 3x3 grid \u2014 now with an anti-draw twist.</div></a>' +
+    '<a href="#ult" class="card"><div class="icon">\uD83D\uDD33</div><div class="title">Ultimate Tic Tac Toe</div><div class="desc">9 sub-boards, nested anti-draw rules, win 3 sub-boards in a row.</div></a></div>';
+}
+function modes() {
+  return '<a class="back" href="#">&larr; All Games</a><h1>Tic Tac Toe</h1><p class="subtitle">Choose how you\'d like to play</p><div class="options">' +
+    '<button class="option" data-m="bot"><div class="icon">\uD83E\uDD16</div><div class="title">Play vs. Bot</div></button>' +
+    '<button class="option" data-m="friend"><div class="icon">\uD83E\uDDD1\u200D\uD83E\uDD1D\u200D\uD83E\uDDD1</div><div class="title">Play vs. Friend</div></button></div>';
+}
+function ttt() {
+  var t = S.t; if (!t.mode) return modes();
+  var r = win(t.board), w = r[0], n = t.order.length, fi = n >= 6 ? t.order[n - 6] : -1;
+  var h = '<div class="ttt">' + head('Tic Tac Toe', t.scores) + '<div class="status">' +
+    (w === 'Draw' ? "It's a draw!" : w ? 'Player ' + w + ' wins!' : 'Player ' + t.turn + "'s turn") + '</div>' +
+    (t.mode === 'bot' ? '<div class="note">You are ' + t.p + '</div>' : '') + '<div class="board">';
+  t.board.forEach(function (v, i) {
+    h += (v || w) ? '<div class="' + cls(v, r[1].indexOf(i) > -1, i === fi) + '">' + v + '</div>'
+      : '<button class="cell" data-i="' + i + '" aria-label="Square ' + (i + 1) + '"></button>';
+  });
+  return h + '</div><div class="controls"><button class="btn" data-a="tn">New Round</button>' +
+    '<button class="btn secondary" data-a="tr">Reset Scores</button><button class="btn secondary" data-a="tm">Change Mode</button></div></div>';
+}
+function ult() {
+  var s = S.u, g = s.g, al = g.mw ? [] : allowed(g), mn = g.mo.length, mf = mn >= 6 ? g.mo[mn - 6] : -1;
+  var h = '<div class="ult">' + head('Ultimate Tic Tac Toe', s.scores) + '<div class="status">' +
+    (g.mw ? 'Player ' + g.mw + ' wins the game!' : 'Player ' + g.turn + "'s turn") + '</div><div class="meta-grid">';
+  g.sb.forEach(function (b, i) {
+    var n = b.mo.length, fi = n >= 6 ? b.mo[n - 6] : -1, ok = al.indexOf(i) > -1;
+    h += '<div class="subboard' + (ok ? ' allowed' : '') + (i === mf ? ' faded' : '') + (b.w ? ' won won-' + b.w.toLowerCase() : '') + '">';
+    b.c.forEach(function (v, j) {
+      h += (v || b.w || g.mw) ? '<div class="' + cls(v, b.l.indexOf(j) > -1, j === fi) + '">' + v + '</div>'
+        : '<button class="cell' + (ok ? '' : ' disabled') + '" data-s="' + i + '" data-i="' + j + '" aria-label="Board ' + (i + 1) + ', square ' + (j + 1) + '"></button>';
+    });
+    h += '</div>';
+  });
+  return h + '</div><div class="controls"><button class="btn" data-a="un">New Round</button><button class="btn secondary" data-a="ur">Reset Scores</button></div></div>';
+}
+function draw() {
+  clearTimeout(tm);
+  var h = location.hash;
+  $.innerHTML = h === '#ttt' ? ttt() : h === '#ult' ? ult() : home();
+  var t = S.t;
+  if (h === '#ttt' && t.mode === 'bot' && !win(t.board)[0] && t.turn === t.b) {
+    var st = document.querySelector('.status'); if (st) st.textContent = 'Bot is thinking...';
+    tm = setTimeout(function () { play(t, botPick(t.board, t.b, t.p)); save(); draw(); }, 900);
+  }
+}
+$.addEventListener('click', function (e) {
+  var b = e.target.closest('[data-a],[data-m],[data-i]'); if (!b) return;
+  var d = b.dataset, t = S.t;
+  if (d.m) S.t = round(d.m, t.scores);
+  else if (d.a === 'tn') S.t = round(t.mode || 'friend', t.scores);
+  else if (d.a === 'tr') S.t = round(t.mode || 'friend', z());
+  else if (d.a === 'tm') S.t = { mode: null, scores: t.scores };
+  else if (d.a === 'un') S.u.g = newU();
+  else if (d.a === 'ur') { S.u.scores = z(); S.u.g = newU(); }
+  else if (d.s !== undefined) moveU(S.u, +d.s, +d.i);
+  else if (d.i !== undefined) { if (t.mode === 'bot' && t.turn !== t.p) return; play(t, +d.i); }
+  else return;
+  save(); draw();
+});
+window.addEventListener('hashchange', draw);
+if ('serviceWorker' in navigator) window.addEventListener('load', function () { navigator.serviceWorker.register('sw.js').catch(function () {}); });
+load(); draw();
+})();
+</script></body></html>
